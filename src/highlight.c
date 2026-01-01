@@ -307,6 +307,8 @@ int highlight_line(const char *line, struct HLToken *tokens, int max_tokens) {
     return highlight_line_state(line, tokens, max_tokens, &st);
 }
 
+void colorize_line_state(const char *line, struct HLState *state);
+
 /* Emit colored line using tokens from highlight_line */
 void colorize_line(const char *line) {
     struct HLToken tokens[256];
@@ -320,6 +322,8 @@ void colorize_line(const char *line) {
         /* set color */
         const char *col = C_RESET;
         switch (tokens[i].type) {
+            case HL_NORMAL: col = C_RESET; break;
+            case HL_NEWLINE: col = C_NEWLINE; break;
             case HL_KEYWORD: col = C_KEYWORD; break;
             case HL_TYPE: col = C_TYPE; break;
             case HL_STORAGE_CLASS: col = C_STORAGE; break;
@@ -368,6 +372,8 @@ void colorize_line_state(const char *line, struct HLState *state) {
         }
         const char *col = C_RESET;
         switch (tokens[i].type) {
+            case HL_NORMAL: col = C_RESET; break;
+            case HL_NEWLINE: col = C_NEWLINE; break;
             case HL_KEYWORD: col = C_KEYWORD; break;
             case HL_TYPE: col = C_TYPE; break;
             case HL_STORAGE_CLASS: col = C_STORAGE; break;
@@ -379,7 +385,11 @@ void colorize_line_state(const char *line, struct HLState *state) {
             case HL_INCLUDE_THIRD_PARTY: col = C_INCLUDE_THIRD; break;
             case HL_INCLUDE_LOCAL: col = C_INCLUDE_LOCAL; break;
             case HL_PREPROC: col = C_PREPROC; break;
-            case HL_FUNCTION: col = C_FUNCTION; break;            case HL_SYMBOL: col = C_SYMBOL; break;            default: col = C_RESET; break;
+            case HL_FUNCTION: col = C_FUNCTION; break;
+            case HL_SYMBOL: col = C_SYMBOL; break;
+            case HL_ESCAPE: col = C_ESCAPE; break;
+            case HL_FORMAT: col = C_FORMAT; break;
+            default: col = C_RESET; break;
         }
         printf("%s", col);
         fwrite(line + tokens[i].start, 1, tokens[i].len, stdout);
@@ -436,6 +446,8 @@ char *colorize_segment(const char *line, size_t seg_start, size_t seg_len) {
         size_t ov_end = (tend > seg_end) ? seg_end : tend;
         const char *col = C_RESET;
         switch (tokens[i].type) {
+            case HL_NORMAL: col = C_RESET; break;
+            case HL_NEWLINE: col = C_NEWLINE; break;
             case HL_KEYWORD: col = C_KEYWORD; break;
             case HL_TYPE: col = C_TYPE; break;
             case HL_STORAGE_CLASS: col = C_STORAGE; break;
